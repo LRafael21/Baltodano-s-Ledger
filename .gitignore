@@ -1,0 +1,77 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+web-build/
+
+# Expo / React Native
+.expo/
+expo-env.d.ts
+.metro-health-check*
+# Generated native projects (EAS/Expo)
+ios/
+android/
+
+# Native signing (keep out of version control)
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.keystore
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Environment variables (secrets)
+.env
+.env.example
+.env.*
+
+# Docker Compose
+docker-compose.yml
+
+# Testing
+coverage/
+*.lcov
+.nyc_output/
+
+# IDE / Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+*.pem
+
+# TypeScript
+*.tsbuildinfo
+
+# Database (local dev)
+*.db
+*.sqlite
+
+# Misc
+*.bak
+.cache/
+tmp/
+temp/
+.turbo/

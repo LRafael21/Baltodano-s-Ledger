@@ -1,0 +1,230 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+"""Cuenta bancaria del usuario"""
+type AccountType {
+  """Número de cuenta (formato: XXXXXXXX-XXXXXXXX-XXXXXXXX)"""
+  accountNumber: String!
+
+  """Saldo actual en RD$"""
+  balance: String!
+
+  """Fecha de creación"""
+  createdAt: DateTime!
+
+  """Identificador único"""
+  id: ID!
+
+  """Estado: active, inactive, blocked"""
+  status: String!
+
+  """ID del propietario"""
+  userId: String!
+}
+
+"""Respuesta de autenticación (login/register)"""
+type AuthResponse {
+  """Token JWT para autorizar peticiones"""
+  accessToken: String!
+
+  """Usuario autenticado"""
+  user: UserType!
+}
+
+"""Resumen de balance de una cuenta"""
+type BalanceSummary {
+  """ID de la cuenta"""
+  accountId: String!
+
+  """Saldo actual en RD$"""
+  balance: String!
+
+  """Suma total de todos los créditos en RD$"""
+  totalCredits: String!
+
+  """Suma total de todos los débitos en RD$"""
+  totalDebits: String!
+}
+
+"""Datos opcionales para crear una cuenta"""
+input CreateAccountInput {
+  """Etiqueta o tipo de cuenta (reservado para futuras restricciones)"""
+  label: String
+}
+
+"""Datos para registrar crédito o débito"""
+input CreditDebitInput {
+  """Monto en RD$ (mín 1.00, máx 999,999.99, 2 decimales)"""
+  amount: Float!
+
+  """Descripción opcional del movimiento"""
+  description: String
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+"""Credenciales para iniciar sesión"""
+input LoginInput {
+  """Contraseña del usuario"""
+  password: String!
+
+  """Usuario (solo letras, números y guion bajo)"""
+  username: String!
+}
+
+type Mutation {
+  """Crea una nueva cuenta bancaria para el usuario autenticado"""
+  createAccount(input: CreateAccountInput): AccountType!
+
+  """Registra un ingreso (crédito) en la cuenta"""
+  credit(accountId: String!, input: CreditDebitInput!): TransactionTypeGql!
+
+  """Registra un egreso (débito) en la cuenta. Valida saldo suficiente."""
+  debit(accountId: String!, input: CreditDebitInput!): TransactionTypeGql!
+
+  """Inicia sesión con usuario y contraseña"""
+  login(input: LoginInput!): AuthResponse!
+
+  """Registra un nuevo usuario y retorna el token de acceso"""
+  register(input: RegisterInput!): AuthResponse!
+
+  """Transfiere dinero entre dos cuentas del usuario"""
+  transfer(input: TransferInput!): TransferResult!
+}
+
+"""Paginación de resultados"""
+input PaginationInput {
+  """Cantidad por página (1-100)"""
+  limit: Int = 20
+
+  """Página actual (desde 1)"""
+  page: Int = 1
+}
+
+type Query {
+  """Obtiene el detalle de una cuenta por ID"""
+  account(id: String!): AccountType!
+
+  """Consulta el saldo actual de una cuenta"""
+  accountBalance(accountId: String!): String!
+
+  """Resumen de balance: saldo actual, total créditos y débitos"""
+  balanceSummary(accountId: String!): BalanceSummary!
+
+  """Lista todas las cuentas del usuario autenticado"""
+  myAccounts: [AccountType!]!
+
+  """
+  Lista transacciones de todas las cuentas del usuario (filtros y paginación)
+  """
+  myTransactions(filter: TransactionFilterInput, pagination: PaginationInput): TransactionListResult!
+
+  """Lista transacciones de una cuenta (filtros y paginación)"""
+  transactions(accountId: String!, filter: TransactionFilterInput, pagination: PaginationInput): TransactionListResult!
+}
+
+"""Datos para registro de nuevo usuario"""
+input RegisterInput {
+  """Correo electrónico"""
+  email: String!
+
+  """Nombre completo (2-100 caracteres)"""
+  name: String!
+
+  """Contraseña (8+ caracteres, mayúscula, minúscula y número)"""
+  password: String!
+
+  """Nombre de usuario (3-30 caracteres, alfanumérico)"""
+  username: String!
+}
+
+"""Filtros para listar transacciones"""
+input TransactionFilterInput {
+  """Fecha desde (Ej. 2025-01-01)"""
+  dateFrom: String
+
+  """Fecha hasta (ISO 8601 , ej. 2025-01-31)"""
+  dateTo: String
+
+  """Tipo de movimiento: credit o debit"""
+  type: String
+}
+
+"""Lista paginada de transacciones"""
+type TransactionListResult {
+  """Transacciones de la página actual"""
+  items: [TransactionTypeGql!]!
+
+  """Total de registros (antes de paginar)"""
+  total: Int!
+}
+
+"""Movimiento (crédito o débito) en una cuenta"""
+type TransactionTypeGql {
+  """ID de la cuenta"""
+  accountId: String!
+
+  """Monto en RD$"""
+  amount: String!
+
+  """Saldo de la cuenta después del movimiento"""
+  balanceAfter: String!
+
+  """Fecha y hora del movimiento"""
+  createdAt: DateTime!
+
+  """Descripción del movimiento"""
+  description: String
+
+  """Identificador único"""
+  id: ID!
+
+  """Tipo: credit (ingreso) o debit (egreso)"""
+  type: String!
+}
+
+"""Datos para transferir entre cuentas del usuario"""
+input TransferInput {
+  """Monto en RD$ (mín 1.00, máx 999,999.99, 2 decimales)"""
+  amount: Float!
+
+  """Descripción opcional de la transferencia"""
+  description: String
+
+  """ID de la cuenta origen (de donde sale el dinero)"""
+  fromAccountId: String!
+
+  """ID de la cuenta destino (donde entra el dinero)"""
+  toAccountId: String!
+}
+
+"""Resultado de una transferencia entre cuentas"""
+type TransferResult {
+  """Transacción de crédito en la cuenta destino"""
+  creditTransaction: TransactionTypeGql!
+
+  """Transacción de débito en la cuenta origen"""
+  debitTransaction: TransactionTypeGql!
+}
+
+"""Usuario del sistema"""
+type UserType {
+  """Fecha de registro"""
+  createdAt: DateTime!
+
+  """Correo electrónico"""
+  email: String!
+
+  """Identificador único"""
+  id: ID!
+
+  """Nombre completo"""
+  name: String!
+
+  """Nombre de usuario"""
+  username: String!
+}
